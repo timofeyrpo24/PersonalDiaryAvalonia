@@ -1,0 +1,250 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PersonalDiaryAvalonia.ViewModels"
+        x:Class="PersonalDiaryAvalonia.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Личный дневник"
+        Width="1120"
+        Height="720"
+        MinWidth="900"
+        MinHeight="620">
+  <Window.Styles>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#2563EB" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="#FFFFFF" />
+      <Setter Property="BorderBrush" Value="#D7DEE8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#2F3A4A" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#65748B" />
+    </Style>
+  </Window.Styles>
+
+  <Grid Background="#F4F7FB" RowDefinitions="Auto,*">
+    <Border Background="#152238" Padding="20,16">
+      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <StackPanel>
+          <TextBlock Text="Личный дневник"
+                     Foreground="White"
+                     FontSize="26"
+                     FontWeight="Bold" />
+          <TextBlock Text="{Binding StatusMessage}"
+                     Foreground="#B8C4D8"
+                     Margin="0,4,0,0" />
+        </StackPanel>
+        <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center">
+          <Button Classes="primary"
+                  Content="Новая запись"
+                  Command="{Binding NewEntryCommand}" />
+          <Button Content="Редактировать"
+                  Command="{Binding EditEntryCommand}" />
+          <Button Content="Удалить"
+                  Command="{Binding DeleteEntryCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <TabControl Grid.Row="1"
+                Margin="18"
+                SelectedIndex="{Binding SelectedTabIndex}">
+      <TabItem Header="Список записей">
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+          <Border Classes="panel">
+            <Grid ColumnDefinitions="2*,*,*,Auto,Auto" ColumnSpacing="10">
+              <TextBox Watermark="Поиск по заголовку"
+                       Text="{Binding SearchTitle, UpdateSourceTrigger=PropertyChanged}" />
+              <ComboBox Grid.Column="1"
+                        ItemsSource="{Binding MoodFilters}"
+                        SelectedItem="{Binding SelectedMoodFilter}" />
+              <DatePicker Grid.Column="2"
+                          SelectedDate="{Binding SelectedDateFilter}" />
+              <Button Grid.Column="3"
+                      Content="Сортировать по дате"
+                      Command="{Binding SortByDateCommand}" />
+              <Button Grid.Column="4"
+                      Content="Сбросить"
+                      Command="{Binding ClearFiltersCommand}" />
+            </Grid>
+          </Border>
+
+          <Border Grid.Row="1" Classes="panel" Padding="0">
+            <DataGrid ItemsSource="{Binding FilteredEntries}"
+                      SelectedItem="{Binding SelectedEntry}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      GridLinesVisibility="Horizontal"
+                      HeadersVisibility="Column"
+                      RowHeight="42">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Дата"
+                                    Binding="{Binding Date, StringFormat='{}{0:dd.MM.yyyy}'}"
+                                    Width="140" />
+                <DataGridTextColumn Header="Заголовок"
+                                    Binding="{Binding Title}"
+                                    Width="*" />
+                <DataGridTextColumn Header="Настроение"
+                                    Binding="{Binding Mood}"
+                                    Width="170" />
+                <DataGridTextColumn Header="Короткая заметка"
+                                    Binding="{Binding ShortNote}"
+                                    Width="2*" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Добавление и редактирование">
+        <Border Classes="panel" MaxWidth="860" HorizontalAlignment="Center">
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" RowSpacing="10">
+            <TextBlock Text="Запись дневника"
+                       FontSize="22"
+                       FontWeight="Bold" />
+
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="label" Text="Дата" />
+                <DatePicker SelectedDate="{Binding EditorDate}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Classes="label" Text="Настроение" />
+                <ComboBox ItemsSource="{Binding Moods}"
+                          SelectedItem="{Binding EditorMood}" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Grid.Row="2" Spacing="6">
+              <TextBlock Classes="label" Text="Заголовок" />
+              <TextBox Text="{Binding EditorTitle, UpdateSourceTrigger=PropertyChanged}"
+                       Watermark="Например: Хороший день" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Spacing="6">
+              <TextBlock Classes="label" Text="Текст записи" />
+              <TextBox Text="{Binding EditorText, UpdateSourceTrigger=PropertyChanged}"
+                       AcceptsReturn="True"
+                       TextWrapping="Wrap"
+                       MinHeight="230"
+                       Watermark="Напишите, что произошло сегодня..." />
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Spacing="6">
+              <TextBlock Classes="label" Text="Короткая заметка" />
+              <TextBox Text="{Binding EditorShortNote}"
+                       Watermark="Короткий итог дня" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+              <Button Content="Сохранить"
+                      Classes="primary"
+                      Command="{Binding SaveEntryCommand}" />
+              <Button Content="Открыть просмотр"
+                      Command="{Binding ViewEntryCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="Просмотр записи">
+        <Border Classes="panel" MaxWidth="860" HorizontalAlignment="Center">
+          <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+            <TextBlock Text="{Binding SelectedEntryTitle}"
+                       FontSize="26"
+                       FontWeight="Bold"
+                       TextWrapping="Wrap" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+              <TextBlock Text="{Binding SelectedEntryDateText}" Classes="muted" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding SelectedEntryMood}"
+                         HorizontalAlignment="Right"
+                         FontWeight="SemiBold"
+                         Foreground="#2563EB" />
+            </Grid>
+            <Border Grid.Row="2"
+                    Background="#EAF1FB"
+                    CornerRadius="6"
+                    Padding="10">
+              <TextBlock Text="{Binding SelectedEntryShortNote}"
+                         TextWrapping="Wrap"
+                         Classes="muted" />
+            </Border>
+            <ScrollViewer Grid.Row="3">
+              <TextBlock Text="{Binding SelectedEntryText}"
+                         TextWrapping="Wrap"
+                         FontSize="16"
+                         LineHeight="24" />
+            </ScrollViewer>
+            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+              <Button Content="Редактировать"
+                      Command="{Binding EditEntryCommand}" />
+              <Button Content="Удалить"
+                      Command="{Binding DeleteEntryCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="Статистика">
+        <Grid ColumnDefinitions="1.1*,1.4*" ColumnSpacing="16">
+          <Border Classes="panel">
+            <StackPanel Spacing="16">
+              <TextBlock Text="Общая статистика"
+                         FontSize="22"
+                         FontWeight="Bold" />
+              <TextBlock Text="Количество записей" Classes="label" />
+              <TextBlock Text="{Binding TotalEntries}"
+                         FontSize="46"
+                         FontWeight="Bold"
+                         Foreground="#2563EB" />
+              <TextBlock Text="Последняя созданная запись" Classes="label" />
+              <TextBlock Text="{Binding LastCreatedEntryText}"
+                         TextWrapping="Wrap"
+                         FontSize="18" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Classes="panel">
+            <Grid RowDefinitions="Auto,*" RowSpacing="12">
+              <TextBlock Text="Записи по настроению"
+                         FontSize="22"
+                         FontWeight="Bold" />
+              <ItemsControl Grid.Row="1" ItemsSource="{Binding MoodCounts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="#F4F7FB"
+                            CornerRadius="8"
+                            Padding="12"
+                            Margin="0,0,0,8">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{Binding Mood}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Count}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#2563EB" />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</Window>
